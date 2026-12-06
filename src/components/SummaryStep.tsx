@@ -26,6 +26,8 @@ interface SummaryStepProps {
   onNotify: (message: string) => void;
 }
 
+const EXPORT_PADDING = 20;
+
 export function SummaryStep({
   billTitle,
   result,
@@ -74,8 +76,6 @@ export function SummaryStep({
     }
   })();
 
-  const EXPORT_PADDING = 20;
-
   const getExportOptions = (el: HTMLElement) => {
     const rect = el.getBoundingClientRect();
     const width = Math.ceil(rect.width) + EXPORT_PADDING * 2;
@@ -83,7 +83,7 @@ export function SummaryStep({
     return {
       cacheBust: true,
       pixelRatio: 2,
-      backgroundColor: '#f1f5f9',
+      backgroundColor: '#f6f6f4',
       width,
       height,
       style: {
@@ -140,7 +140,7 @@ export function SummaryStep({
         }
 
         setCopiedImage(true);
-        onNotify('Gambar struk disalin! Tinggal paste di WhatsApp.');
+        onNotify('Gambar struk disalin. Tinggal paste di WhatsApp.');
         window.setTimeout(() => setCopiedImage(false), 2200);
         return;
       }
@@ -157,12 +157,12 @@ export function SummaryStep({
       }
 
       triggerDownloadFromBlob(blob);
-      onNotify('Browser belum dukung salin gambar — struk diunduh, tinggal kirim ke WA!');
+      onNotify('Browser tidak mendukung salin gambar — file PNG sudah diunduh.');
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         return;
       }
-      onNotify('Gagal menyalin gambar. Coba pakai tombol Simpan PNG ya.');
+      onNotify('Gagal menyalin gambar. Coba pakai tombol Simpan PNG.');
     } finally {
       setCopyingImage(false);
     }
@@ -174,7 +174,7 @@ export function SummaryStep({
     try {
       const blob = await renderReceiptBlob();
       const file = new File([blob], getSafeFileName(), { type: 'image/png' });
-      const title = billTitle.trim() || 'Patungan Nongkrong';
+      const title = billTitle.trim() || 'Patungan Makan';
       const transferText =
         payment.bankName.trim() || payment.accountNumber.trim()
           ? `Transfer ke ${[payment.bankName.trim(), payment.accountNumber.trim()]
@@ -214,7 +214,7 @@ export function SummaryStep({
       document.body.removeChild(textarea);
     }
     setCopiedText(true);
-    onNotify('Teks ringkasan disalin! Tinggal paste di WhatsApp.');
+    onNotify('Teks ringkasan disalin.');
     window.setTimeout(() => setCopiedText(false), 2200);
   };
 
@@ -239,9 +239,9 @@ export function SummaryStep({
       link.download = getSafeFileName();
       link.href = dataUrl;
       link.click();
-      onNotify('Gambar struk berhasil diunduh!');
+      onNotify('Gambar struk disimpan.');
     } catch {
-      onNotify('Gagal mengunduh gambar. Coba lagi ya.');
+      onNotify('Gagal menyimpan gambar. Coba lagi.');
     } finally {
       setDownloading(false);
     }
@@ -251,21 +251,24 @@ export function SummaryStep({
     <div className="space-y-4 animate-fade-up">
       {/* Unassigned items warning */}
       {result.unassignedItems.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-amber-950">
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+            aria-hidden="true"
+          />
           <div className="flex-1 text-xs">
             <p className="font-bold">
               {result.unassignedItems.length} menu belum dipilih pemesannya
             </p>
-            <p className="mt-0.5 text-amber-700">
-              Menu yang belum di-assign belum masuk ke total tagihan.
+            <p className="mt-0.5 text-amber-900">
+              Menu ini belum dihitung ke total tagihan.
             </p>
             <button
               type="button"
               onClick={onGoToItems}
-              className="mt-2 font-bold text-amber-900 underline underline-offset-2"
+              className="mt-2 font-bold text-amber-950 underline underline-offset-2"
             >
-              Atur di tab Menu →
+              Atur di tab Menu
             </button>
           </div>
         </div>
@@ -274,31 +277,31 @@ export function SummaryStep({
       {/* Printable / Exportable Receipt Card */}
       {activeSummaries.length > 0 ? (
         <div ref={receiptRef}>
-          <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs">
             {/* Receipt Header */}
-            <div className="bg-slate-900 px-5 py-4 text-white">
+            <div className="bg-[#141413] px-5 py-4 text-white">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-emerald-300">
-                  <Receipt className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-emerald-300">
+                  <Receipt className="h-3 w-3" aria-hidden="true" />
                   TALANGIN
                 </span>
-                <span className="text-xs font-medium text-slate-400">
+                <span className="text-xs font-medium text-neutral-300">
                   {todayLabel}
                 </span>
               </div>
               <h2 className="mt-2.5 text-lg font-bold leading-snug tracking-tight text-white">
-                {billTitle.trim() || 'Patungan Nongkrong'}
+                {billTitle.trim() || 'Patungan Makan'}
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-neutral-300">
                 {activeSummaries.length} orang
                 {result.totalTax > 0 || result.totalService > 0 || result.totalDiscount > 0
                   ? ' · Pajak & biaya dibagi proporsional'
-                  : ' · Patungan adil'}
+                  : ' · Ringkasan patungan'}
               </p>
             </div>
 
             {/* Per Person List */}
-            <div className="divide-y divide-slate-100 px-5 py-1">
+            <div className="divide-y divide-neutral-100 px-5 py-1">
               {activeSummaries.map((summary) => {
                 const extraItems: { label: string; highlight?: boolean }[] = [];
                 if (summary.discountShare > 0) {
@@ -325,10 +328,11 @@ export function SummaryStep({
                         <span
                           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                           style={{ backgroundColor: summary.person.color }}
+                          aria-hidden="true"
                         >
                           {summary.person.name.charAt(0).toUpperCase()}
                         </span>
-                        <span className="truncate text-sm font-bold text-slate-900">
+                        <span className="truncate text-sm font-bold text-[#141413]">
                           {summary.person.name}
                         </span>
                       </div>
@@ -338,38 +342,42 @@ export function SummaryStep({
                     </div>
 
                     {/* Item lines */}
-                    <ul className="mt-2 space-y-1.5 pl-[38px] text-xs text-slate-600">
+                    <ul className="mt-2 space-y-1.5 pl-[38px] text-xs text-neutral-600">
                       {summary.items.map((item) => (
                         <li
                           key={`${summary.person.id}-${item.itemId}`}
                           className="flex items-baseline justify-between gap-3"
                         >
-                          <span className="min-w-0 flex-1 leading-snug text-slate-600">
+                          <span className="min-w-0 flex-1 leading-snug text-neutral-700">
                             {item.qty > 1 ? `${item.qty}× ` : ''}
                             {item.itemName}
                             {item.sharedByCount > 1 && (
-                              <span className="ml-1.5 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold leading-none text-slate-500">
+                              <span className="ml-1.5 inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold leading-none text-neutral-600">
                                 ÷{item.sharedByCount}
                               </span>
                             )}
                           </span>
-                          <span className="font-mono-num shrink-0 font-medium text-slate-700">
+                          <span className="font-mono-num shrink-0 font-medium text-neutral-800">
                             {formatRupiah(item.shareAmount)}
                           </span>
                         </li>
                       ))}
 
                       {extraItems.length > 0 && (
-                        <li className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pt-0.5 text-[11px] font-medium text-slate-400">
+                        <li className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pt-0.5 text-[11px] font-medium text-neutral-500">
                           {extraItems.map((extra, idx) => (
                             <span
                               key={extra.label}
                               className="inline-flex items-center gap-1.5"
                             >
-                              {idx > 0 && <span className="text-slate-300">·</span>}
+                              {idx > 0 && (
+                                <span aria-hidden="true" className="text-neutral-300">
+                                  ·
+                                </span>
+                              )}
                               <span
                                 className={
-                                  extra.highlight ? 'text-emerald-600' : undefined
+                                  extra.highlight ? 'text-emerald-700' : undefined
                                 }
                               >
                                 {extra.label}
@@ -386,18 +394,18 @@ export function SummaryStep({
 
             {/* Totals Breakdown */}
             <div className="px-5">
-              <div className="border-t border-dashed border-slate-200" />
+              <div className="border-t border-dashed border-neutral-300" />
             </div>
 
-            <div className="space-y-1.5 px-5 py-4 text-xs text-slate-600">
+            <div className="space-y-1.5 px-5 py-4 text-xs text-neutral-600">
               <div className="flex items-baseline justify-between gap-3">
                 <span>Subtotal Menu</span>
-                <span className="font-mono-num shrink-0 font-semibold text-slate-800">
+                <span className="font-mono-num shrink-0 font-semibold text-neutral-800">
                   {formatRupiah(result.assignedSubtotal)}
                 </span>
               </div>
               {result.totalDiscount > 0 && (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-600">
+                <div className="flex items-baseline justify-between gap-3 text-emerald-700">
                   <span>Diskon</span>
                   <span className="font-mono-num shrink-0 font-semibold">
                     -{formatRupiah(result.totalDiscount)}
@@ -407,7 +415,7 @@ export function SummaryStep({
               {result.totalService > 0 && (
                 <div className="flex items-baseline justify-between gap-3">
                   <span>Service Charge ({extras.servicePercent}%)</span>
-                  <span className="font-mono-num shrink-0 font-semibold text-slate-800">
+                  <span className="font-mono-num shrink-0 font-semibold text-neutral-800">
                     +{formatRupiah(result.totalService)}
                   </span>
                 </div>
@@ -415,15 +423,15 @@ export function SummaryStep({
               {result.totalTax > 0 && (
                 <div className="flex items-baseline justify-between gap-3">
                   <span>Pajak / PB1 ({extras.taxPercent}%)</span>
-                  <span className="font-mono-num shrink-0 font-semibold text-slate-800">
+                  <span className="font-mono-num shrink-0 font-semibold text-neutral-800">
                     +{formatRupiah(result.totalTax)}
                   </span>
                 </div>
               )}
 
-              <div className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-slate-100 pt-3 text-slate-900">
+              <div className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-neutral-100 pt-3 text-[#141413]">
                 <span className="text-sm font-bold">Total Tagihan</span>
-                <span className="font-mono-num shrink-0 text-lg font-extrabold text-slate-900">
+                <span className="font-mono-num shrink-0 text-lg font-extrabold text-[#141413]">
                   {formatRupiah(result.grandTotal)}
                 </span>
               </div>
@@ -431,18 +439,18 @@ export function SummaryStep({
 
             {/* Transfer Info inside Receipt if available */}
             {(payment.bankName.trim() || payment.accountNumber.trim()) && (
-              <div className="mx-5 mb-4 rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Transfer Pembayaran Ke
+              <div className="mx-5 mb-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-600">
+                  Transfer Ke
                 </p>
-                <p className="mt-1 text-sm font-bold text-slate-900">
+                <p className="mt-1 text-sm font-bold text-[#141413]">
                   {payment.bankName.trim()}{' '}
                   <span className="font-mono-num text-emerald-700">
                     {payment.accountNumber.trim()}
                   </span>
                 </p>
                 {payment.accountHolder.trim() && (
-                  <p className="mt-0.5 text-xs font-medium text-slate-600">
+                  <p className="mt-0.5 text-xs font-medium text-neutral-700">
                     a.n. {payment.accountHolder.trim()}
                   </p>
                 )}
@@ -450,24 +458,24 @@ export function SummaryStep({
             )}
 
             {/* Receipt Footer */}
-            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-2.5 text-[11px] font-medium text-slate-400">
-              <span>Dihitung pakai Talangin</span>
-              <span>Split bill adil & transparan</span>
+            <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50/80 px-5 py-2.5 text-[11px] font-medium text-neutral-500">
+              <span>talangin</span>
+              <span>{todayLabel}</span>
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
-          <p className="text-sm font-bold text-slate-700">Belum ada ringkasan tagihan</p>
-          <p className="mt-1 text-xs text-slate-400">
-            Tambahkan menu dan pilih siapa yang pesan di tab Menu dulu ya.
+        <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center">
+          <p className="text-sm font-bold text-[#141413]">Belum ada struk</p>
+          <p className="mt-1 text-xs text-neutral-600">
+            Tambahkan menu dan pilih pemesannya di tab Menu.
           </p>
           <button
             type="button"
             onClick={onGoToItems}
-            className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="mt-4 min-h-[40px] rounded-xl bg-[#141413] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-neutral-800"
           >
-            Input Menu Sekarang
+            Buka Tab Menu
           </button>
         </div>
       )}
@@ -480,21 +488,21 @@ export function SummaryStep({
             type="button"
             onClick={handleCopyImage}
             disabled={copyingImage}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-60"
           >
             {copyingImage ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Menyiapkan Gambar...
               </>
             ) : copiedImage ? (
               <>
-                <Check className="h-4 w-4" />
-                Gambar Tersalin! Paste di WA
+                <Check className="h-4 w-4" aria-hidden="true" />
+                Gambar Disalin — Paste di WA
               </>
             ) : (
               <>
-                <ImageIcon className="h-4 w-4" />
+                <ImageIcon className="h-4 w-4" aria-hidden="true" />
                 Salin Gambar ke WA
               </>
             )}
@@ -505,16 +513,16 @@ export function SummaryStep({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-xs font-bold text-slate-800 shadow-xs ring-1 ring-slate-200 transition hover:bg-slate-50 active:scale-[0.98]"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-xs font-bold text-[#141413] transition-colors duration-150 hover:bg-neutral-50"
             >
               {copiedText ? (
                 <>
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Teks Tersalin!
+                  <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                  Teks Disalin
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 text-slate-500" />
+                  <Copy className="h-4 w-4 text-neutral-600" aria-hidden="true" />
                   Salin Teks WA
                 </>
               )}
@@ -524,16 +532,16 @@ export function SummaryStep({
               type="button"
               onClick={handleDownloadImage}
               disabled={downloading}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-xs font-bold text-white transition-colors duration-150 hover:bg-neutral-800 disabled:opacity-60"
             >
               {downloading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Menyimpan...
                 </>
               ) : (
                 <>
-                  <Download className="h-4 w-4" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   Simpan PNG
                 </>
               )}
@@ -545,16 +553,16 @@ export function SummaryStep({
               type="button"
               onClick={handleShareImage}
               disabled={sharingImage}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.99] disabled:opacity-60"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900 transition-colors duration-150 hover:bg-emerald-100 disabled:opacity-60"
             >
               {sharingImage ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Membuka Share...
                 </>
               ) : (
                 <>
-                  <Share2 className="h-4 w-4" />
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
                   Bagikan Gambar ke WhatsApp
                 </>
               )}
@@ -563,28 +571,28 @@ export function SummaryStep({
             <button
               type="button"
               onClick={handleOpenWhatsApp}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.99]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900 transition-colors duration-150 hover:bg-emerald-100"
             >
-              <MessageCircle className="h-4 w-4" />
-              Langsung Buka di WhatsApp (Teks)
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Buka WhatsApp (Teks)
             </button>
           )}
         </section>
       )}
 
       {/* Payment Info Form (Auto-saved in localStorage) */}
-      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <CreditCard className="h-4 w-4 text-emerald-600" />
-            Info Transfer Kamu (Opsional)
+      <section className="rounded-2xl border border-neutral-200/90 bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[#141413]">
+            <CreditCard className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            Info Rekening (Opsional)
           </h3>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-            Tersimpan otomatis
+          <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">
+            Tersimpan lokal
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Otomatis muncul di struk & teks WhatsApp. Disimpan di HP kamu saja.
+        <p className="mt-0.5 text-xs text-neutral-600">
+          Muncul di struk dan teks WA. Disimpan di browser ini saja.
         </p>
 
         {/* Bank Quick Presets */}
@@ -595,11 +603,12 @@ export function SummaryStep({
               <button
                 key={bank}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onPaymentChange({ ...payment, bankName: bank })}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#141413] text-white'
+                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
                 }`}
               >
                 {bank}
@@ -612,32 +621,35 @@ export function SummaryStep({
           <div className="grid grid-cols-12 gap-2">
             <input
               type="text"
+              aria-label="Nama bank atau e-wallet"
               value={payment.bankName}
               onChange={(e) =>
                 onPaymentChange({ ...payment, bankName: e.target.value })
               }
               placeholder="Bank / E-Wallet"
-              className="col-span-5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              className="col-span-5 min-h-[40px] rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-[#141413] placeholder:font-normal placeholder:text-neutral-500 focus:border-emerald-700 focus:bg-white focus:outline-none"
             />
             <input
               type="text"
               inputMode="numeric"
+              aria-label="Nomor rekening atau HP"
               value={payment.accountNumber}
               onChange={(e) =>
                 onPaymentChange({ ...payment, accountNumber: e.target.value })
               }
-              placeholder="Nomor Rekening / HP"
-              className="font-mono-num col-span-7 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              placeholder="Nomor rekening / HP"
+              className="font-mono-num col-span-7 min-h-[40px] rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-[#141413] placeholder:font-sans placeholder:font-normal placeholder:text-neutral-500 focus:border-emerald-700 focus:bg-white focus:outline-none"
             />
           </div>
           <input
             type="text"
+            aria-label="Nama pemilik rekening"
             value={payment.accountHolder}
             onChange={(e) =>
               onPaymentChange({ ...payment, accountHolder: e.target.value })
             }
-            placeholder="Atas Nama (misal: Wafi Ahmad)"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            placeholder="Nama pemilik rekening"
+            className="min-h-[40px] w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-[#141413] placeholder:font-normal placeholder:text-neutral-500 focus:border-emerald-700 focus:bg-white focus:outline-none"
           />
         </div>
       </section>
