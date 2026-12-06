@@ -7,6 +7,7 @@ import {
   ReceiptText,
   Tag,
   Trash2,
+  Truck,
   Users,
 } from 'lucide-react';
 import { BillExtras, BillItem, DiscountType, Person } from '../types';
@@ -526,6 +527,40 @@ export function ItemsStep({
                 </span>
               </div>
             )}
+          </div>
+          {/* Delivery / App Fee */}
+          <div className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
+            <div>
+              <p className="flex items-center gap-1 text-xs font-bold text-[#141413]">
+                <Truck className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                Ongkir / Biaya Aplikasi
+              </p>
+              <p className="mt-0.5 text-[11px] text-neutral-600">
+                Dibagi rata ke yang ikut pesan (tanpa pajak).
+              </p>
+            </div>
+            <div className="relative w-36 shrink-0">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-500"
+              >
+                Rp
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Ongkir atau biaya aplikasi"
+                value={formatNumberInput(extras.deliveryFee ?? 0)}
+                onChange={(e) =>
+                  onExtrasChange({
+                    ...extras,
+                    deliveryFee: parseRupiahInput(e.target.value),
+                  })
+                }
+                placeholder="0"
+                className="font-mono-num min-h-[40px] w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-8 pr-3 text-right text-sm font-bold text-[#141413] focus:border-emerald-700 focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
         </div>
       </section>

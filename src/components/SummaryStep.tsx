@@ -320,6 +320,11 @@ export function SummaryStep({
                     label: `Pajak +${formatRupiah(summary.taxShare)}`,
                   });
                 }
+                if (summary.deliveryShare > 0) {
+                  extraItems.push({
+                    label: `Ongkir +${formatRupiah(summary.deliveryShare)}`,
+                  });
+                }
 
                 return (
                   <div key={summary.person.id} className="py-3.5">
@@ -425,6 +430,14 @@ export function SummaryStep({
                   <span>Pajak / PB1 ({extras.taxPercent}%)</span>
                   <span className="font-mono-num shrink-0 font-semibold text-neutral-800">
                     +{formatRupiah(result.totalTax)}
+                  </span>
+                </div>
+              )}
+              {result.totalDelivery > 0 && (
+                <div className="flex items-baseline justify-between gap-3">
+                  <span>Ongkir / Biaya Aplikasi (dibagi rata)</span>
+                  <span className="font-mono-num shrink-0 font-semibold text-neutral-800">
+                    +{formatRupiah(result.totalDelivery)}
                   </span>
                 </div>
               )}

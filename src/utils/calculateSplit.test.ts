@@ -105,4 +105,35 @@ describe('calculateSplit', () => {
     expect(result.totalTax).toBe(8400);
     expect(result.grandTotal).toBe(92400);
   });
+
+  it('splits delivery/app fee equally among active participants without taxing it', () => {
+    const items: BillItem[] = [
+      { id: 'i1', name: 'Ayam Geprek', price: 25000, qty: 1, assignedTo: ['p1'] },
+      { id: 'i2', name: 'Nasi Padang', price: 75000, qty: 1, assignedTo: ['p2'] },
+    ];
+    const extras: BillExtras = {
+      servicePercent: 0,
+      taxPercent: 10,
+      discountType: 'nominal',
+      discountValue: 0,
+      deliveryFee: 16000, // split equally between p1 and p2 (8,000 each), p3 has no items -> 0
+    };
+
+    const result = calculateSplit(people, items, extras);
+    // Tax 10% applies only to food (100,000) = 10,000, NOT deliveryFee
+    expect(result.totalTax).toBe(10000);
+    expect(result.totalDelivery).toBe(16000);
+    expect(result.grandTotal).toBe(126000);
+
+    const p1 = result.summaries.find((s) => s.person.id === 'p1')!;
+    const p2 = result.summaries.find((s) => s.person.id === 'p2')!;
+    const p3 = result.summaries.find((s) => s.person.id === 'p3')!;
+
+    expect(p1.deliveryShare).toBe(8000);
+    expect(p1.total).toBe(35500); // 25,000 + 2,500 tax + 8,000 delivery
+    expect(p2.deliveryShare).toBe(8000);
+    expect(p2.total).toBe(90500); // 75,000 + 7,500 tax + 8,000 delivery
+    expect(p3.deliveryShare).toBe(0);
+    expect(p3.total).toBe(0);
+  });
 });

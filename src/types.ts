@@ -19,6 +19,7 @@ export interface BillExtras {
   servicePercent: number;
   discountType: DiscountType;
   discountValue: number;
+  deliveryFee?: number;
 }
 
 export interface PaymentInfo {
@@ -43,6 +44,7 @@ export interface PersonSummary {
   discountShare: number;
   serviceShare: number;
   taxShare: number;
+  deliveryShare: number;
   total: number;
 }
 
@@ -54,5 +56,6 @@ export interface SplitResult {
   totalDiscount: number;
   totalService: number;
   totalTax: number;
+  totalDelivery: number;
   grandTotal: number;
 }

@@ -34,6 +34,7 @@ const DEFAULT_EXTRAS: BillExtras = {
   servicePercent: 0,
   discountType: 'nominal',
   discountValue: 0,
+  deliveryFee: 0,
 };
 
 function loadSavedBill(): SavedBillState | null {
@@ -85,7 +86,8 @@ export default function App() {
         items.length === 0 &&
         extras.taxPercent === 0 &&
         extras.servicePercent === 0 &&
-        extras.discountValue === 0;
+        extras.discountValue === 0 &&
+        (extras.deliveryFee ?? 0) === 0;
       if (isEmpty) {
         localStorage.removeItem(STORAGE_BILL_KEY);
         return;

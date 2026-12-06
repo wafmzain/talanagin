@@ -49,6 +49,7 @@ export function buildWhatsAppMessage(
     if (summary.discountShare > 0) extraParts.push(`Diskon -${formatRupiah(summary.discountShare)}`);
     if (summary.serviceShare > 0) extraParts.push(`Service +${formatRupiah(summary.serviceShare)}`);
     if (summary.taxShare > 0) extraParts.push(`Pajak +${formatRupiah(summary.taxShare)}`);
+    if (summary.deliveryShare > 0) extraParts.push(`Ongkir +${formatRupiah(summary.deliveryShare)}`);
 
     if (extraParts.length > 0) {
       lines.push(`  _${extraParts.join(' · ')}_`);
@@ -63,6 +64,7 @@ export function buildWhatsAppMessage(
   if (extras.servicePercent > 0) metaNotes.push(`Service ${extras.servicePercent}%`);
   if (extras.taxPercent > 0) metaNotes.push(`Pajak ${extras.taxPercent}%`);
   if (result.totalDiscount > 0) metaNotes.push(`Diskon ${formatRupiah(result.totalDiscount)}`);
+  if (result.totalDelivery > 0) metaNotes.push(`Ongkir ${formatRupiah(result.totalDelivery)}`);
   if (metaNotes.length > 0) {
     lines.push(`_(${metaNotes.join(', ')})_`);
   }

@@ -59,6 +59,15 @@ export function calculateSplit(
     0,
     Number.isFinite(extras.discountValue) ? extras.discountValue : 0
   );
+  const safeDeliveryFee = Math.max(
+    0,
+    Number.isFinite(extras.deliveryFee ?? 0) ? (extras.deliveryFee ?? 0) : 0
+  );
+
+  const activePeopleCount = people.filter(
+    (p) => (personItemsMap.get(p.id)?.length ?? 0) > 0
+  ).length;
+  const appliedDeliveryFee = activePeopleCount > 0 ? safeDeliveryFee : 0;
 
   const rawDiscount =
     extras.discountType === 'percent'
@@ -68,24 +77,33 @@ export function calculateSplit(
   const discountedSubtotal = Math.max(0, assignedSubtotal - rawDiscount);
   const totalService = discountedSubtotal * (safeServicePercent / 100);
   const totalTax = (discountedSubtotal + totalService) * (safeTaxPercent / 100);
-  const exactGrandTotal = discountedSubtotal + totalService + totalTax;
+  const exactGrandTotal =
+    discountedSubtotal + totalService + totalTax + appliedDeliveryFee;
 
   const rawPersonTotals = people.map((person) => {
+    const personItems = personItemsMap.get(person.id) ?? [];
+    const isActive = personItems.length > 0;
     const subtotal = personSubtotalMap.get(person.id) ?? 0;
     const ratio = assignedSubtotal > 0 ? subtotal / assignedSubtotal : 0;
 
     const discountShare = rawDiscount * ratio;
     const serviceShare = totalService * ratio;
     const taxShare = totalTax * ratio;
-    const exactTotal = subtotal - discountShare + serviceShare + taxShare;
+    const deliveryShare =
+      isActive && activePeopleCount > 0
+        ? appliedDeliveryFee / activePeopleCount
+        : 0;
+    const exactTotal =
+      subtotal - discountShare + serviceShare + taxShare + deliveryShare;
 
     return {
       person,
-      items: personItemsMap.get(person.id) ?? [],
+      items: personItems,
       subtotal,
       discountShare,
       serviceShare,
       taxShare,
+      deliveryShare,
       exactTotal,
       flooredTotal: Math.floor(exactTotal),
       remainder: exactTotal - Math.floor(exactTotal),
@@ -116,6 +134,7 @@ export function calculateSplit(
     discountShare: Math.round(p.discountShare),
     serviceShare: Math.round(p.serviceShare),
     taxShare: Math.round(p.taxShare),
+    deliveryShare: Math.round(p.deliveryShare),
     total: adjustedTotals[idx],
   }));
 
@@ -127,6 +146,7 @@ export function calculateSplit(
     totalDiscount: Math.round(rawDiscount),
     totalService: Math.round(totalService),
     totalTax: Math.round(totalTax),
+    totalDelivery: Math.round(appliedDeliveryFee),
     grandTotal: roundedGrandTotal,
   };
 }
