@@ -3,9 +3,9 @@ import { calculateSplit } from './calculateSplit';
 import { BillExtras, BillItem, Person } from '../types';
 
 const people: Person[] = [
-  { id: 'p1', name: 'Wafi', color: '#10B981' },
-  { id: 'p2', name: 'Budi', color: '#3B82F6' },
-  { id: 'p3', name: 'Rina', color: '#F59E0B' },
+  { id: 'p1', name: 'John Doe', color: '#10B981' },
+  { id: 'p2', name: 'Jane Doe', color: '#3B82F6' },
+  { id: 'p3', name: 'Alex Smith', color: '#F59E0B' },
 ];
 
 describe('calculateSplit', () => {

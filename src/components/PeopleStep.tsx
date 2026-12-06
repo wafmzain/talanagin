@@ -26,7 +26,7 @@ export function PeopleStep({
     const trimmed = nameInput.trim();
     if (!trimmed) return;
 
-    // Support comma-separated quick entry e.g. "Wafi, Budi, Rina"
+    // Support comma-separated quick entry e.g. "John Doe, Jane Doe, Alex"
     const names = trimmed
       .split(',')
       .map((n) => n.trim())
@@ -84,7 +84,7 @@ export function PeopleStep({
               aria-label="Nama orang"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              placeholder="Wafi, Budi, Rina..."
+              placeholder="John Doe, Jane Doe, Alex..."
               className="min-h-[44px] w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-9 pr-3 text-sm font-medium text-[#141413] placeholder:text-neutral-500 focus:border-emerald-700 focus:bg-white focus:outline-none"
             />
           </div>

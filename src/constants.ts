@@ -21,10 +21,10 @@ export const SAMPLE_DATA: {
 } = {
   title: 'Nongkrong Kopi Kenangan',
   people: [
-    { id: 'demo-1', name: 'Wafi', color: AVATAR_COLORS[0] },
-    { id: 'demo-2', name: 'Budi', color: AVATAR_COLORS[1] },
-    { id: 'demo-3', name: 'Rina', color: AVATAR_COLORS[2] },
-    { id: 'demo-4', name: 'Dina', color: AVATAR_COLORS[3] },
+    { id: 'demo-1', name: 'John Doe', color: AVATAR_COLORS[0] },
+    { id: 'demo-2', name: 'Jane Doe', color: AVATAR_COLORS[1] },
+    { id: 'demo-3', name: 'Alex Smith', color: AVATAR_COLORS[2] },
+    { id: 'demo-4', name: 'Chris Lee', color: AVATAR_COLORS[3] },
   ],
   items: [
     {
