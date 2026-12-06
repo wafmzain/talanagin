@@ -29,7 +29,7 @@ interface SavedBillState {
 }
 
 const DEFAULT_EXTRAS: BillExtras = {
-  taxPercent: 10,
+  taxPercent: 0,
   servicePercent: 0,
   discountType: 'nominal',
   discountValue: 0,
