@@ -19,7 +19,8 @@ import { formatRupiah } from './utils/formatters';
 type Step = 'people' | 'items' | 'summary';
 
 const STORAGE_PAYMENT_KEY = 'talangin_payment_v1';
-const STORAGE_BILL_KEY = 'talangin_bill_v1';
+const STORAGE_BILL_KEY = 'talangin_bill_v2';
+const LEGACY_BILL_KEY = 'talangin_bill_v1';
 
 interface SavedBillState {
   billTitle: string;
@@ -37,9 +38,16 @@ const DEFAULT_EXTRAS: BillExtras = {
 
 function loadSavedBill(): SavedBillState | null {
   try {
+    localStorage.removeItem(LEGACY_BILL_KEY);
     const raw = localStorage.getItem(STORAGE_BILL_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as SavedBillState;
+    const parsed = JSON.parse(raw) as SavedBillState;
+    // Never restore leftover demo items if any exist
+    if (parsed.people?.some((p) => p.id.startsWith('demo-'))) {
+      localStorage.removeItem(STORAGE_BILL_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -66,15 +74,28 @@ export default function App() {
   const [payment, setPayment] = useState<PaymentInfo>(() => loadSavedPayment());
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isDemoData, setIsDemoData] = useState(false);
 
   useEffect(() => {
+    if (isDemoData) return;
     try {
+      const isEmpty =
+        !billTitle.trim() &&
+        people.length === 0 &&
+        items.length === 0 &&
+        extras.taxPercent === 0 &&
+        extras.servicePercent === 0 &&
+        extras.discountValue === 0;
+      if (isEmpty) {
+        localStorage.removeItem(STORAGE_BILL_KEY);
+        return;
+      }
       const payload: SavedBillState = { billTitle, people, items, extras };
       localStorage.setItem(STORAGE_BILL_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage quota errors
     }
-  }, [billTitle, people, items, extras]);
+  }, [billTitle, people, items, extras, isDemoData]);
 
   useEffect(() => {
     try {
@@ -164,6 +185,7 @@ export default function App() {
   };
 
   const handleLoadSample = () => {
+    setIsDemoData(true);
     setBillTitle(SAMPLE_DATA.title);
     setPeople(SAMPLE_DATA.people);
     setItems(SAMPLE_DATA.items);
@@ -178,11 +200,17 @@ export default function App() {
       return;
     }
     setConfirmReset(false);
+    setIsDemoData(false);
     setBillTitle('');
     setPeople([]);
     setItems([]);
     setExtras(DEFAULT_EXTRAS);
     setStep('people');
+    try {
+      localStorage.removeItem(STORAGE_BILL_KEY);
+    } catch {
+      // ignore
+    }
     showToast('Tagihan dikosongkan. Info rekening tetap tersimpan.');
   };
 
