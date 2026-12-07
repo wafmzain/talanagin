@@ -9,12 +9,12 @@ import {
   Image as ImageIcon,
   Loader2,
   MessageCircle,
-  Receipt,
   Share2,
 } from 'lucide-react';
 import { BANK_PRESETS } from '../constants';
 import { BillExtras, PaymentInfo, SplitResult } from '../types';
 import { buildWhatsAppMessage, formatRupiah } from '../utils/formatters';
+import { TalanginLogo } from './TalanginLogo';
 
 interface SummaryStepProps {
   billTitle: string;
@@ -281,9 +281,9 @@ export function SummaryStep({
             {/* Receipt Header */}
             <div className="bg-[#141413] px-5 py-4 text-white">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-emerald-300">
-                  <Receipt className="h-3 w-3" aria-hidden="true" />
-                  TALANGIN
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-tight text-white">
+                  <TalanginLogo className="h-5 w-5 rounded-md ring-1 ring-white/15" />
+                  talangin
                 </span>
                 <span className="text-xs font-medium text-neutral-300">
                   {todayLabel}

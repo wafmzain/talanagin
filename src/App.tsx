@@ -12,6 +12,7 @@ import { AVATAR_COLORS, SAMPLE_DATA } from './constants';
 import { ItemsStep } from './components/ItemsStep';
 import { PeopleStep } from './components/PeopleStep';
 import { SummaryStep } from './components/SummaryStep';
+import { TalanginLogo } from './components/TalanginLogo';
 import { BillExtras, BillItem, PaymentInfo, Person } from './types';
 import { calculateSplit } from './utils/calculateSplit';
 import { formatRupiah } from './utils/formatters';
@@ -228,12 +229,10 @@ export default function App() {
         {/* Top App Bar */}
         <header className="flex items-center justify-between pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141413] text-emerald-400">
-              <Receipt className="h-4 w-4" aria-hidden="true" />
-            </div>
+            <TalanginLogo className="h-9 w-9 shrink-0" />
             <div>
               <h1 className="text-base font-extrabold leading-tight tracking-tight text-[#141413]">
-                Talangin
+                talangin
               </h1>
               <p className="text-xs font-medium text-neutral-600">
                 Bagi tagihan makan bareng
