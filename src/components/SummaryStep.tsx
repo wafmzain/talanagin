@@ -282,7 +282,7 @@ export function SummaryStep({
             <div className="bg-[#141413] px-5 py-4 text-white">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-tight text-white">
-                  <TalanginLogo className="h-5 w-5 rounded-md ring-1 ring-white/15" />
+                  <TalanginLogo className="h-6 w-6 shrink-0" />
                   talangin
                 </span>
                 <span className="text-xs font-medium text-neutral-300">
